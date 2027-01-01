@@ -28,8 +28,8 @@ docker compose logs -f xray-reality
 docker compose logs -f hysteria
 
 # Generate new keys
-docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:26.10.21 x25519
-docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:26.10.21 uuid
+docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:26.12.31 x25519
+docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:26.12.31 uuid
 ```
 
 ## Project Structure

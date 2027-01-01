@@ -15,8 +15,8 @@ jobs:
 
       - name: Setup test env
         run: |
-          REALITY_PRIV=$(docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:26.10.21 x25519 | grep Private | awk '{print $NF}')
-          REALITY_PUB=$(docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:26.10.21 x25519 | grep Public | awk '{print $NF}')
+          REALITY_PRIV=$(docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:26.12.31 x25519 | grep Private | awk '{print $NF}')
+          REALITY_PUB=$(docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:26.12.31 x25519 | grep Public | awk '{print $NF}')
 
           cat > .env << EOF
           PORT_HTTP=8080
@@ -24,12 +24,12 @@ jobs:
           SITE_DOMAIN=test.local
           ACME_EMAIL=ci@test.local
           CF_DNS_API_TOKEN=dummy
-          VLESS_UUID=$(docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:26.10.21 uuid)
+          VLESS_UUID=$(docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:26.12.31 uuid)
           REALITY_PRIVATE_KEY=$REALITY_PRIV
           REALITY_PUBLIC_KEY=$REALITY_PUB
           REALITY_SHORT_ID=0123456789abcdef
           REALITY_SERVER_NAME=www.apple.com
-          VMESS_UUID=$(docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:26.10.21 uuid)
+          VMESS_UUID=$(docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:26.12.31 uuid)
           VMESS_WS_PATH=/proxy/ws
           WWW_DIR=./www
           HYSTERIA_PASSWORD=e2e-test-hysteria-password
@@ -134,7 +134,7 @@ jobs:
             -v /tmp/client-reality.json:/etc/xray/config.json:ro \
             -p 10999:10808 \
             --network cattiva_cattiva \
-            ghcr.io/xtls/xray-core:26.10.21 run -c /etc/xray/config.json
+            ghcr.io/xtls/xray-core:26.12.31 run -c /etc/xray/config.json
           sleep 3
 
           docker logs xray-client 2>&1 | grep -q "started" || { docker logs xray-client; exit 1; }
