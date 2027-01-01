@@ -28,8 +28,8 @@ docker compose logs -f xray-reality
 docker compose logs -f hysteria
 
 # Generate new keys
-docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:latest x25519
-docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:latest uuid
+docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:26.12.31 x25519
+docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:26.12.31 uuid
 ```
 
 ## Project Structure
@@ -39,7 +39,7 @@ cattiva/
 ├── .env.example            # Template — safe to commit
 ├── .env                    # Secrets — gitignored
 ├── docker-compose.yml      # All services
-├── entrypoint.py           # config-gen entrypoint (Jinja2)
+├── config-generator.py      # config-gen entrypoint (Jinja2)
 ├── xray/
 │   ├── reality.json.j2     # → xray-reality/config.json
 │   └── vmess.json.j2       # → xray-vmess/config.json
@@ -81,7 +81,7 @@ spaces.
 
 ## How Config Generation Works
 
-On `docker compose up`, `config-gen` (python:3-alpine) runs `entrypoint.py` which:
+On `docker compose up`, `config-gen` (python:3.15-alpine) runs `config-generator.py` which:
 
 1. Reads environment variables from `.env` (passed via compose)
 2. Generates xray configs from `*.json.j2` using Jinja2
@@ -128,7 +128,7 @@ A lightweight `alpine:latest` container handles config generation at startup ins
 
 1. Create `some/path/file.j2` with `{{ env.VAR }}` placeholders
 2. Mount it into `config-gen` in `docker-compose.yml`
-3. Add a `render()` call in `entrypoint.py`
+3. Add a `render()` call in `config-generator.py`
 4. Mount the output path into the target service
 
 ### Changing routing rules
