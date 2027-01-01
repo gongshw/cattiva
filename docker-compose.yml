@@ -32,11 +32,10 @@ services:
     command: ["python3", "/config-generator.py"]
 
   traefik:
-    # Pinned to the 3.7 series: 3.8 is a new major and carries breaking
-    # changes (Gateway API CRDs, plugin mounts, TLS option handling).
-    # The tag floats within 3.7.x, so patch releases and security fixes
-    # still land without a manual bump.
-    image: traefik:v3.7
+    # Pinned to the 3.8 series. The tag floats within 3.8.x, so patch
+    # releases and security fixes still land without a manual bump, while
+    # a new major (3.9) has to be adopted deliberately.
+    image: traefik:v3.8
     container_name: traefik
     restart: always
     command:

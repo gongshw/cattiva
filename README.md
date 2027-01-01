@@ -39,7 +39,7 @@ spaces.
 
 | Service | Image | Role |
 |---|---|---|
-| **traefik** | `traefik:v3.7` | Entry point :443/tcp, ACME, SNI routing, WS proxy |
+| **traefik** | `traefik:v3.8` | Entry point :443/tcp, ACME, SNI routing, WS proxy |
 | **xray-reality** | `xray-core:26.10.21` | VLESS+Reality |
 | **xray-vmess** | `xray-core:26.10.21` | VMess+WS (TLS terminated by Traefik) |
 | **hysteria** | `tobyxdd/hysteria:v2.13.0` | Hysteria 2 (QUIC/UDP), own TLS + ACME |
