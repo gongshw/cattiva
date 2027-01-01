@@ -22,7 +22,7 @@ jobs:
         run: pip install jinja2 pyyaml
 
       - name: Generate configs with test values
-        run: python3 entrypoint.py
+        run: python3 config-generator.py
         env:
           CATTIVA_TEMPLATES_DIR: .
           CATTIVA_OUTPUT_DIR: /tmp/cattiva-test

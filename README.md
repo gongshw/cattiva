@@ -39,12 +39,12 @@ spaces.
 
 | Service | Image | Role |
 |---|---|---|
-| **traefik** | `traefik:latest` | Entry point :443/tcp, ACME, SNI routing, WS proxy |
-| **xray-reality** | `xray-core:latest` | VLESS+Reality |
-| **xray-vmess** | `xray-core:latest` | VMess+WS (TLS terminated by Traefik) |
+| **traefik** | `traefik:v3.7` | Entry point :443/tcp, ACME, SNI routing, WS proxy |
+| **xray-reality** | `xray-core:26.10.21` | VLESS+Reality |
+| **xray-vmess** | `xray-core:26.10.21` | VMess+WS (TLS terminated by Traefik) |
 | **hysteria** | `tobyxdd/hysteria:v2.13.0` | Hysteria 2 (QUIC/UDP), own TLS + ACME |
-| **static** | `nginx:alpine` | Static camouflage page |
-| **config-gen** | `python:3-alpine` | Generates configs on startup, auto-exits |
+| **static** | `nginx:1.31-alpine` | Static camouflage page |
+| **config-gen** | `python:3.15-alpine` | Generates configs on startup, auto-exits |
 
 ## Project Structure
 
@@ -53,7 +53,7 @@ cattiva/
 ├── .env.example            # Config template (safe to commit)
 ├── .env                    # Your secrets (gitignored)
 ├── docker-compose.yml
-├── entrypoint.py           # config-gen entry script
+├── config-generator.py      # config-gen entry script
 ├── xray/
 │   ├── reality.json.j2
 │   └── vmess.json.j2
@@ -72,10 +72,10 @@ cattiva/
 
 ```bash
 # Reality key pair
-docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:latest x25519
+docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:26.10.21 x25519
 
 # UUIDs (one for VLESS, one for VMess)
-docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:latest uuid
+docker run --rm --entrypoint /usr/local/bin/xray ghcr.io/xtls/xray-core:26.10.21 uuid
 
 # Short ID (hex string, up to 16 chars)
 openssl rand -hex 8

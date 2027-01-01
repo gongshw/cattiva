@@ -1,6 +1,8 @@
 services:
   config-gen:
-    image: python:3-alpine
+    # Pinned to a minor series: the config generator only needs stdlib plus
+    # Jinja2, but an implicit "3" would drift across Python minors.
+    image: python:3.15-alpine
     container_name: cattiva-config-gen
     volumes:
       - xray-reality-config:/etc/xray-reality
@@ -12,7 +14,7 @@ services:
       - ./traefik/dynamic:/templates/traefik/dynamic:ro
       - ./traefik/traefik.yml.j2:/templates/traefik/traefik.yml.j2:ro
       - ./hysteria/server.yaml.j2:/templates/hysteria/server.yaml.j2:ro
-      - ./entrypoint.py:/entrypoint.py:ro
+      - ./config-generator.py:/config-generator.py:ro
     environment:
       - SITE_DOMAIN=${SITE_DOMAIN:?err}
       - ACME_EMAIL=${ACME_EMAIL:?err}
@@ -27,10 +29,14 @@ services:
       - HYSTERIA_PASSWORD=${HYSTERIA_PASSWORD:?err}
       # Hysteria 2 reuses the stack's public HTTPS port for QUIC/UDP.
       - PORT_HTTPS=${PORT_HTTPS:-443}
-    command: ["python3", "/entrypoint.py"]
+    command: ["python3", "/config-generator.py"]
 
   traefik:
-    image: traefik:latest
+    # Pinned to the 3.7 series: 3.8 is a new major and carries breaking
+    # changes (Gateway API CRDs, plugin mounts, TLS option handling).
+    # The tag floats within 3.7.x, so patch releases and security fixes
+    # still land without a manual bump.
+    image: traefik:v3.7
     container_name: traefik
     restart: always
     command:
@@ -69,7 +75,10 @@ services:
       - cattiva
 
   xray-reality:
-    image: ghcr.io/xtls/xray-core:latest
+    # Pinned to an exact release: the upstream registry publishes no
+    # floating tags for Xray, and a new release can change the config
+    # format (e.g. the VLESS settings restructure in 26.10).
+    image: ghcr.io/xtls/xray-core:26.10.21
     container_name: xray-reality
     restart: always
     command: ["run", "-c", "/etc/xray/config.json"]
@@ -82,7 +91,10 @@ services:
       - cattiva
 
   xray-vmess:
-    image: ghcr.io/xtls/xray-core:latest
+    # Pinned to an exact release: the upstream registry publishes no
+    # floating tags for Xray, and a new release can change the config
+    # format (e.g. the VLESS settings restructure in 26.10).
+    image: ghcr.io/xtls/xray-core:26.10.21
     container_name: xray-vmess
     restart: always
     command: ["run", "-c", "/etc/xray/config.json"]
@@ -95,7 +107,9 @@ services:
       - cattiva
 
   static:
-    image: nginx:alpine
+    # Pinned to the 1.31 series: the tag floats within 1.31.x, so patch
+    # releases still land without a manual bump.
+    image: nginx:1.31-alpine
     container_name: cattiva-static
     restart: always
     volumes:
