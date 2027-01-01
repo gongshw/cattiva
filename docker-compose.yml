@@ -38,6 +38,23 @@ services:
     ports:
       - ${PORT_HTTP:-80}:80
       - ${PORT_HTTPS:-443}:443
+      # Alternate high-defence ingress for the same HTTPS service.
+      #
+      # The host port differs from the container port on purpose: both
+      # published ports land on the container's :443, so Traefik keeps a
+      # single websecure entrypoint and its SNI/Host routing is reused
+      # unchanged. TLS is terminated end-to-end by Traefik, so the port the
+      # client dials never takes part in routing.
+      #
+      # The container side is pinned to 443 rather than ${PORT_HTTPS}: the
+      # alternate ingress must always reach Traefik's HTTPS entrypoint, so
+      # it must not follow PORT_HTTPS, which is also used to publish the
+      # host's own HTTPS port for Hysteria's QUIC listener.
+      #
+      # This replaces the socat relay that used to forward
+      # TCP-LISTEN:14233 -> 0.gongshiwei.com:443. The relay added a hairpin
+      # through the public IP and had to apt-get install socat on every boot.
+      - ${PORT_ALT_HTTPS:-14233}:443
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - traefik-config:/etc/traefik/static:ro
